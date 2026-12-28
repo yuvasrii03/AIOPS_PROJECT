@@ -1,0 +1,58 @@
+global:
+  smtp_smarthost: "smtp.gmail.com:587"          # Gmail SMTP server with STARTTLS port
+  smtp_from: "yuvasrii03@gmail.com"      # Replace with your Gmail address
+  smtp_auth_username: "yuvasrii03@gmail.com"
+  smtp_auth_password: "whaw lbvc vmzo agrn" # Replace with your Google App Password
+  smtp_require_tls: true
+
+# ROUTING & DEDUPLICATION: Controls batching and repeat intervals
+route:
+  receiver: "servicenow-email-pipeline"
+  group_by: ["alertname", "host"] # Combines identical alerts for the same server into 1 email
+  group_wait: 10s                 # Waits 10s to batch simultaneous alerts before sending
+  group_interval: 1m              # Minimum wait before sending updates on an existing group
+  repeat_interval: 1h             # Re-sends email every 1h if unresolved (updates ServiceNow work_notes)
+
+# INHIBITION RULES: Prevents alert storms during a total server outage
+inhibit_rules:
+  - source_matchers:
+      - alertname = "ServerDown" # If ServerDown is firing...
+    target_matchers:
+      # ...suppress CPU, Memory, and Disk alerts on that exact same host
+      - alertname =~ "HighCPUUtilization|HighMemoryUtilization|LowDiskSpace"
+    equal: ["host"]
+
+# RECEIVERS & EMAIL TEMPLATE: Formats email specifically for Mailparser.py & servicenow_client.py
+receivers:
+  - name: "servicenow-email-pipeline"
+    email_configs:
+      - to: "poojashanmuga@gmail.com" # Mailbox read by your Python email fetcher
+        send_resolved: true                       # Sends follow-up email with Status="resolved" when fixed
+        headers:
+          # STATIC SUBJECT (no timestamps or changing %): Critical so servicenow_client.py
+          # matches short_description in ServiceNow and updates instead of creating duplicates
+          Subject: '[ALERT] {{ .CommonLabels.alertname }} - {{ .CommonLabels.host }}'
+        # HTML TABLE FORMAT: Uses <table> and <th> so Mailparser.parse_html_table() parses it automatically
+        html: |
+          <html>
+          <body>
+            <table border="1">
+              <tr>
+                <th>Host</th>
+                <th>AlertType</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Details</th>
+              </tr>
+              {{ range .Alerts }}
+              <tr>
+                <td>{{ .Labels.host }}</td>
+                <td>{{ .Labels.alertname }}</td>
+                <td>{{ .Labels.severity }}</td>
+                <td>{{ .Status }}</td>
+                <td>{{ .Annotations.description }}</td>
+              </tr>
+              {{ end }}
+            </table>
+          </body>
+          </html>

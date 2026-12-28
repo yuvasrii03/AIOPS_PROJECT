@@ -1,0 +1,60 @@
+groups:
+  - name: server_alerts
+    rules:
+      # ==============================================================================
+      # RULE 1: SERVER DOWN
+      # "up" is an automatic Prometheus metric (1 = reachable, 0 = unreachable).
+      # "for: 1m" ensures transient network drops don't create false ServiceNow tickets.
+      # ==============================================================================
+      - alert: ServerDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Down - {{ $labels.host }}"
+          description: "Instance {{ $labels.instance }} is unreachable."
+
+      # ==============================================================================
+      # RULE 2: HIGH CPU UTILIZATION (> 80%)
+      # - node_cpu_seconds_total{mode="idle"} is a cumulative counter of idle CPU time.
+      # - rate(...[2m]) computes per-second idle CPU over a 2-minute window.
+      # - avg by(host, instance) averages across all CPU cores.
+      # - 100 - (idle * 100) converts idle fraction into active CPU usage %.
+      # ==============================================================================
+      - alert: HighCPUUtilization
+        expr: 100 - (avg by(host, instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU Utilization - {{ $labels.host }}"
+          description: "CPU usage is at {{ printf \"%.2f\" $value }}%"
+
+      # ==============================================================================
+      # RULE 3: HIGH MEMORY UTILIZATION (> 85%)
+      # - Uses MemAvailable (not MemFree) because Linux caches files in RAM and frees
+      #   that cache immediately when apps need memory—avoiding false alarms.
+      # ==============================================================================
+      - alert: HighMemoryUtilization
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Memory Utilization - {{ $labels.host }}"
+          description: "Memory usage is at {{ printf \"%.2f\" $value }}%"
+
+      # ==============================================================================
+      # RULE 4: LOW DISK SPACE (< 15% free / > 85% full)
+      # - Filters out virtual/read-only Linux filesystems (tmpfs, squashfs, etc.)
+      #   so alerts only trigger on real physical or cloud disks.
+      # ==============================================================================
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|vfat"} / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.lxcfs|squashfs|vfat"}) * 100 < 15
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low Disk Space ({{ $labels.mountpoint }}) - {{ $labels.host }}"
+          description: "Mount {{ $labels.mountpoint }} has only {{ printf \"%.2f\" $value }}% free space left."

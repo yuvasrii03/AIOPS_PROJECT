@@ -1,0 +1,25 @@
+# GLOBAL SETTINGS: Controls how fresh your metrics and alert evaluations are
+global:
+  scrape_interval: 15s     # Pull fresh CPU, memory, and disk stats every 15 seconds
+  evaluation_interval: 15s # Check alert_rules.yml thresholds every 15 seconds
+
+# ALERTING LINK: Tells Prometheus where to forward alerts once they transition to "Firing"
+alerting:
+  alertmanagers:
+    - static_configs:
+        # Uses Docker's internal DNS name ("alertmanager") on port 9093
+        - targets: ["alertmanager:9093"]
+
+# RULE FILES: Loads your threshold definitions into Prometheus
+rule_files:
+  - "/etc/prometheus/alert_rules.yml"
+
+# SCRAPE CONFIGS: Defines which servers/agents Prometheus should monitor
+scrape_configs:
+  - job_name: "linux-servers"
+    static_configs:
+      # Connects to the Node Exporter container on port 9100
+      - targets: ["node-exporter:9100"]
+        labels:
+          # Injects a human-readable server name into every metric, email subject, and ServiceNow ticket
+          host: "web-server-01"

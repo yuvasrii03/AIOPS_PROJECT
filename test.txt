@@ -1,0 +1,10 @@
+{
+  "Today's Deals": "Your cart",
+  "": "",
+  "Keep shopping and save": "Shop now",
+  "-67%": "\u20b9999.00",
+  "-51%": "\u20b9778.00",
+  "-20%": "\u20b91,396.00",
+  "-38%": "\u20b918,499.00",
+  "Update your preferences|UnsubscribePlease note that product prices and availability are subject to change. Prices and availability were accurate at the time this email was sent; however, they may differ from those you see when you visit Amazon.in.\u00a9 Amazon.in Marketplace: Products sold by a Marketplace seller are subject to that seller's terms, conditions of sale, and conditions of use. See Amazon.in for details.\u00a92026 Amazon.in, Inc. or its affiliates. Amazon\u00a0and all related marks are trademarks of Amazon.in, Inc. or its affiliates. Ref:\u00a01730457351.Privacy Policy": "Update your preferences|UnsubscribePlease note that product prices and availability are subject to change. Prices and availability were accurate at the time this email was sent; however, they may differ from those you see when you visit Amazon.in.\u00a9 Amazon.in Marketplace: Products sold by a Marketplace seller are subject to that seller's terms, conditions of sale, and conditions of use. See Amazon.in for details.\u00a92026 Amazon.in, Inc. or its affiliates. Amazon\u00a0and all related marks are trademarks of Amazon.in, Inc. or its affiliates. Ref:\u00a01730457351.Privacy Policy"
+}

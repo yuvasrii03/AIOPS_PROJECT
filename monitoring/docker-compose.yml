@@ -1,0 +1,21 @@
+services:
+  # 1. Collects CPU, RAM, and Disk stats from the machine
+  node-exporter:
+    image: prom/node-exporter:latest
+
+  # 2. Reads those stats every 15s and checks if any alert rule is broken
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090" # Opens Prometheus dashboard in browser (localhost:9090)
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # Connects scrape config
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml # Connects alert rules
+
+  # 3. Sends the HTML email when Prometheus triggers an alert
+  alertmanager:
+    image: prom/alertmanager:latest
+    ports:
+      - "9093:9093" # Opens Alertmanager dashboard in browser (localhost:9093)
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml # Connects email config
